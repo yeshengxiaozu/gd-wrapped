@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh" data-scheme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <title>GD 年度回顾 · GD Wrapped</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314181a'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%23f3f5f4' stroke-width='2'/%3E%3Crect x='8' y='16' width='4' height='8' fill='%23c2410c'/%3E%3Crect x='14' y='10' width='4' height='14' fill='%23c2410c'/%3E%3Crect x='20' y='14' width='4' height='10' fill='%2372cfbc'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./contour.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><span class="brand-tick" aria-hidden="true"></span><span id="brand-text">GD 年度回顾</span></span>
+        <span class="brand-sub" id="brand-sub">纯本地存档解析 · 零上传</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-pill" id="privacy-pill">仅浏览器内存</span>
+        <button type="button" class="btn btn-sm" id="lang-toggle" title="Switch language">EN</button>
+        <button type="button" class="scheme-toggle" id="scheme-toggle" aria-label="Toggle color scheme">
+          <span id="scheme-label-light">浅色</span>
+          <span class="scheme-track" aria-hidden="true"><span class="scheme-toggle-knob"></span></span>
+          <span id="scheme-label-dark">深色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="app-root">
+    <section id="view-import" class="panel" aria-live="polite"></section>
+    <section id="view-report" hidden aria-live="polite"></section>
+    <footer class="page-footer" id="page-footer"></footer>
+  </main>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

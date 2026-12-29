@@ -1,0 +1,16 @@
+# Never commit real GD save files or personal reports
+*.dat
+*.dat.*
+CCGameManager*
+CCBetterInfoStats*
+stats_diffs.json
+*-Review.html
+*.local.html
+*.local.json
+
+# Build output & local artifacts
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

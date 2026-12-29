@@ -1,0 +1,140 @@
+/* Contour drafting-sheet theme for GD Wrapped.
+   Independent token set inspired by gd-search:
+   - Light: cold-white graph paper (#f3f5f4) + vermilion pointer (#c2410c)
+   - Dark:  blueprint slate (#0e1419 / #151e25) + mint pointer (#72cfbc)
+   Zero images, zero external webfonts, zero rounded corners, zero drop shadows. */
+
+:root,
+html[data-scheme="light"] {
+  --canvas: #f3f5f4;
+  --paper: #f8fafa;
+  --paper-2: #e9edec;
+  --surface-tint: #e1e7e5;
+  --ink: #14181a;
+  --ink-2: #38413f;
+  --muted: #596562;
+  --frame: #14181a;
+  --frame-strong: #14181a;
+  --hair: #c9d1ce;
+  --hair-2: #8a9592;
+  --grid-line: rgba(180, 192, 188, 0.38);
+
+  --needle: #c2410c;
+  --needle-ink: #ffffff;
+  --needle-soft: #fbeae2;
+  --needle-hover: #9a3412;
+
+  /* Distinct secondary ink for Group B (vanilla session candidates) */
+  --cand: #2b6472;
+  --cand-soft: #e3eef1;
+  --cand-ink: #ffffff;
+
+  --ok: #256f4d;
+  --ok-soft: #e3f1ea;
+  --warn: #8c5a10;
+  --warn-soft: #f7eedb;
+  --bad: #a32d2d;
+  --bad-soft: #f9e6e6;
+
+  /* Demon difficulty hues (muted drafting tones, AA legible) */
+  --diff-easy: #2f7d99;
+  --diff-medium: #3b8262;
+  --diff-hard: #b37317;
+  --diff-insane: #b84a45;
+  --diff-extreme: #7b3556;
+  --diff-unknown: #7c8784;
+
+  --cal-0: #edf1f0;
+  --cal-1: #f2c3ad;
+  --cal-2: #e28a62;
+  --cal-3: #c2410c;
+  --cal-b: #2b6472;
+
+  --interface: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --display: Bahnschrift, "DIN Alternate", "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+html[data-scheme="dark"] {
+  --canvas: #0e1419;
+  --paper: #151e25;
+  --paper-2: #1c2831;
+  --surface-tint: #253540;
+  --ink: #dce5ec;
+  --ink-2: #bcc9d4;
+  --muted: #8fa3b3;
+  --frame: #2d404e;
+  --frame-strong: #4e6c82;
+  --hair: #24333f;
+  --hair-2: #688092;
+  --grid-line: rgba(160, 210, 240, 0.048);
+
+  --needle: #72cfbc;
+  --needle-ink: #0e1419;
+  --needle-soft: #183637;
+  --needle-hover: #91dfce;
+
+  /* Distinct warm drafting amber for Group B candidates in dark scheme */
+  --cand: #d9a05b;
+  --cand-soft: #2e2519;
+  --cand-ink: #0e1419;
+
+  --ok: #6cc99b;
+  --ok-soft: #162e24;
+  --warn: #e0b15a;
+  --warn-soft: #2e2516;
+  --bad: #ff7b82;
+  --bad-soft: #331b1f;
+
+  --diff-easy: #62b6d1;
+  --diff-medium: #68c196;
+  --diff-hard: #e2a44c;
+  --diff-insane: #e47d78;
+  --diff-extreme: #c578a0;
+  --diff-unknown: #7d92a2;
+
+  --cal-0: #1b262f;
+  --cal-1: #234c49;
+  --cal-2: #3d8980;
+  --cal-3: #72cfbc;
+  --cal-b: #d9a05b;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--canvas);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font: 14px/1.5 var(--interface);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 1px solid var(--needle);
+  outline-offset: 2px;
+}
+
+.num, .mono {
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.scheme-toggle-knob {
+  border-radius: 50%;
+}
