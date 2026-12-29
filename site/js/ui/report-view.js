@@ -59,8 +59,8 @@ export function renderReportView(container, state, view, handlers) {
   if (ds.mainIsBackup) {
     container.appendChild(el('div', { className: 'banner banner-warn' },
       el('span', { text: state.lang === 'en'
-        ? 'Using CCGameManager2.dat explicitly as fallback main save (not merged with any other save).'
-        : '当前显式使用 CCGameManager2.dat 作为唯一替代主档（未与任何其他主档拼接）。' }),
+        ? 'Using CCGameManager2.dat in place of your main save.'
+        : '当前正在用 CCGameManager2.dat 顶替主存档。' }),
     ));
   }
 
@@ -85,6 +85,7 @@ export function renderReportView(container, state, view, handlers) {
   const currentCutoffInput = formatUtc8DateTimeInput(ds.cutoffSec);
 
   const exportDropdown = el('div', { className: 'dropdown-list', hidden: !state.exportOpen },
+    el('button', { type: 'button', className: 'dropdown-item', onClick: () => handlers.onOpenShareCard(), text: s.exportCard }),
     el('button', { type: 'button', className: 'dropdown-item', onClick: () => handlers.onExport('json'), text: s.exportJson }),
     el('button', { type: 'button', className: 'dropdown-item', onClick: () => handlers.onExport('csv'), text: s.exportCsv }),
     el('button', { type: 'button', className: 'dropdown-item', onClick: () => handlers.onExport('html'), text: s.exportHtml }),
@@ -126,11 +127,12 @@ export function renderReportView(container, state, view, handlers) {
         el('p', { className: 'scope-caveat', text: s.scopeSubCaveat }),
       ),
       el('div', { className: 'export-menu' },
+        el('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: handlers.onOpenShareCard, text: s.shareCardBtn }),
         el('button', { type: 'button', className: 'btn btn-sm', onClick: handlers.onClearAll, text: s.clearAndReload }),
         el('div', { style: 'position:relative' },
           el('button', {
             type: 'button',
-            className: 'btn btn-primary btn-sm',
+            className: 'btn btn-sm',
             onClick: (e) => {
               e.stopPropagation();
               handlers.onToggleExportMenu();

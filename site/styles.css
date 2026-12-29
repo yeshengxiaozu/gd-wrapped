@@ -432,7 +432,43 @@ html[data-scheme="dark"] .scheme-toggle-knob {
 
 .import-spec {
   border-top: 1px solid var(--hair);
-  padding: 16px 24px 20px;
+  padding: 12px 24px 18px;
+}
+
+.import-paths {
+  margin: 0 24px 16px;
+}
+
+.sub-disclosure {
+  margin-top: 10px;
+}
+
+.sub-summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sub-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sub-summary:hover {
+  color: var(--needle);
+}
+
+.sub-disclosure[open] > .sub-summary .audit-arrow {
+  transform: rotate(90deg);
+}
+
+.sub-body {
+  padding-top: 8px;
 }
 
 .spec-title {
@@ -1128,7 +1164,7 @@ table.data-table tbody tr:hover {
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 60;
+  z-index: 90;
   background: var(--paper);
   border: 1px solid var(--frame-strong);
   border-left: 3px solid var(--needle);
@@ -1138,6 +1174,85 @@ table.data-table tbody tr:hover {
   max-width: min(440px, calc(100vw - 40px));
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/* Share Card modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(14, 20, 25, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.modal-box {
+  background: var(--paper);
+  border: 2px solid var(--frame-strong);
+  width: min(640px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hair);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.share-controls {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--paper-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-name-input {
+  flex: 1 1 160px;
+  min-width: 140px;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--hair-2);
+  padding: 5px 8px;
+  font: 500 12px/1.2 var(--interface);
+}
+
+.share-preview {
+  padding: 14px;
+  background: var(--canvas);
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.share-canvas {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+  border: 1px solid var(--frame);
+}
+
+.modal-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* Footer */
@@ -1185,6 +1300,7 @@ table.data-table tbody tr:hover {
   }
   .dropzone,
   .path-bar,
+  .import-paths,
   .import-options,
   .selected-wrap,
   .progress-box {

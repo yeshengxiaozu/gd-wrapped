@@ -11,6 +11,7 @@ import { defaultCutoffSec, parseUtc8DateTimeInput, toUtc8Parts, utc8YearEndInclu
 import { triggerDownload } from './ui/dom.js';
 import { renderImportView } from './ui/import-view.js';
 import { renderReportView } from './ui/report-view.js';
+import { renderShareCardModal } from './ui/share-card.js';
 
 const PREF_SCHEME_KEY = 'gd-wrapped-scheme';
 const PREF_LANG_KEY = 'gd-wrapped-lang';
@@ -67,6 +68,10 @@ const state = {
   includeCandidates: true, // Default A + B per handoff spec!
   auditOpen: false,
   exportOpen: false,
+  importAdvancedOpen: false,
+  shareCardOpen: false,
+  shareCardScheme: initialScheme(),
+  shareCardName: '',
   tableLimit: 100,
   filters: {
     month: '',
@@ -85,6 +90,18 @@ let activeWorker = null;
 let activeWorkerUrl = null;
 let toastTimer = null;
 let searchRenderTimer = null;
+let shareModalNode = null;
+
+function syncShareModal(view) {
+  if (shareModalNode) {
+    shareModalNode.remove();
+    shareModalNode = null;
+  }
+  if (state.shareCardOpen && state.dataset && view) {
+    shareModalNode = renderShareCardModal(state, view, handlers);
+    document.body.appendChild(shareModalNode);
+  }
+}
 
 function disposeWorker() {
   if (activeWorker) {
@@ -144,11 +161,13 @@ function render() {
     importSec.hidden = false;
     reportSec.hidden = true;
     renderImportView(importSec, state, handlers);
+    syncShareModal(null);
   } else {
     importSec.hidden = true;
     reportSec.hidden = false;
     const view = getCurrentView();
     renderReportView(reportSec, state, view, handlers);
+    syncShareModal(view);
   }
 }
 
@@ -406,6 +425,7 @@ const handlers = {
     state.importError = null;
     state.exportOpen = false;
     state.auditOpen = false;
+    state.shareCardOpen = false;
     state.includeCandidates = true;
     resetFilters();
     render();
@@ -483,6 +503,23 @@ const handlers = {
   onToggleAudit(open) {
     state.auditOpen = Boolean(open);
   },
+  onToggleImportAdvanced(open) {
+    state.importAdvancedOpen = Boolean(open);
+  },
+  onOpenShareCard() {
+    state.exportOpen = false;
+    state.shareCardScheme = state.scheme;
+    state.shareCardOpen = true;
+    render();
+  },
+  onCloseShareCard() {
+    state.shareCardOpen = false;
+    render();
+  },
+  onShareCardScheme(scheme) {
+    state.shareCardScheme = scheme === 'dark' ? 'dark' : 'light';
+    render();
+  },
   onNotify(msg) {
     showToast(msg);
   },
@@ -534,11 +571,16 @@ document.addEventListener('click', () => {
   }
 });
 
-// Close dropdown on Escape
+// Close modal/dropdown on Escape
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.exportOpen) {
-    state.exportOpen = false;
-    render();
+  if (e.key === 'Escape') {
+    if (state.shareCardOpen) {
+      state.shareCardOpen = false;
+      render();
+    } else if (state.exportOpen) {
+      state.exportOpen = false;
+      render();
+    }
   }
 });
 

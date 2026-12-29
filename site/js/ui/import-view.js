@@ -1,10 +1,15 @@
-// Import & serial file selection view (drag-drop, file picker, quick path copy buttons, synthetic demo trigger).
+// Streamlined import view for casual players:
+// 1. Dropzone ("just drop CCGameManager.dat + optional BetterInfo files")
+// 2. Quick-copy Windows directory buttons (+ collapsible macOS / mobile note)
+// 3. Collapsed advanced section for the 5-row file spec & CCGameManager2.dat fallback checkbox.
 
 import { errorLabel, t } from '../core/i18n.js';
 import { copyText, el, formatBytes } from './dom.js';
 
-const MAIN_DIR_PATH = '%LOCALAPPDATA%\\GeometryDash';
-const BI_DIR_PATH = '%LOCALAPPDATA%\\GeometryDash\\geode\\mods\\cvolton.betterinfo';
+const WIN_MAIN_DIR = '%LOCALAPPDATA%\\GeometryDash';
+const WIN_BI_DIR = '%LOCALAPPDATA%\\GeometryDash\\geode\\mods\\cvolton.betterinfo';
+const MAC_MAIN_DIR = '~/Library/Application Support/GeometryDash';
+const MAC_BI_DIR = '~/Library/Application Support/GeometryDash/geode/mods/cvolton.betterinfo';
 
 function buildCopyPathRow(label, pathStr, s, onNotify) {
   const btn = el('button', {
@@ -41,12 +46,11 @@ export function renderImportView(container, state, handlers) {
   container.replaceChildren();
 
   // Hero
-  const hero = el('div', { className: 'import-hero' },
+  container.appendChild(el('div', { className: 'import-hero' },
     el('p', { className: 'eyebrow', text: s.importEyebrow }),
     el('h1', { text: s.importTitle }),
     el('p', { className: 'import-lead', text: s.importLead }),
-  );
-  container.appendChild(hero);
+  ));
 
   // Error banner if previous parse failed
   if (state.importError) {
@@ -110,20 +114,6 @@ export function renderImportView(container, state, handlers) {
     el('p', { className: 'demo-note', text: s.trySyntheticNote }),
   );
   container.appendChild(dz);
-
-  // Options (backup main toggle)
-  container.appendChild(el('div', { className: 'import-options' },
-    el('label', { className: 'check-row' },
-      el('input', {
-        type: 'checkbox',
-        checked: state.allowBackupMain,
-        disabled: state.parsing,
-        onChange: (e) => handlers.onToggleBackupMain(e.target.checked),
-      }),
-      el('span', { text: s.allowBackupMain }),
-    ),
-    el('p', { className: 'panel-sub', text: s.samePlayerWarn }),
-  ));
 
   // Active parsing progress
   if (state.parsing && state.progress) {
@@ -210,7 +200,29 @@ export function renderImportView(container, state, handlers) {
     ));
   }
 
-  // Accepted file spec table with one-click full directory path copy buttons RIGHT ABOVE
+  // Quick copy directory paths (Windows default + collapsible macOS / other platforms)
+  container.appendChild(el('div', { className: 'import-paths' },
+    el('h2', { className: 'spec-title', text: s.quickPathsTitle }),
+    el('div', { className: 'quick-paths' },
+      buildCopyPathRow(s.quickPathMainLabel, WIN_MAIN_DIR, s, handlers.onNotify),
+      buildCopyPathRow(s.quickPathBILabel, WIN_BI_DIR, s, handlers.onNotify),
+    ),
+    el('details', { className: 'sub-disclosure' },
+      el('summary', { className: 'sub-summary' },
+        el('span', { className: 'audit-arrow', text: '▸' }),
+        s.otherPlatformsToggle,
+      ),
+      el('div', { className: 'sub-body' },
+        el('div', { className: 'quick-paths' },
+          buildCopyPathRow(s.macPathMainLabel, MAC_MAIN_DIR, s, handlers.onNotify),
+          buildCopyPathRow(s.macPathBILabel, MAC_BI_DIR, s, handlers.onNotify),
+        ),
+        el('p', { className: 'panel-sub', style: 'margin-top:8px', text: s.crossPlatformNote }),
+      ),
+    ),
+  ));
+
+  // Collapsed advanced file spec + CCGameManager2.dat fallback checkbox
   const specRows = [
     ['CCGameManager.dat', s.fileRequired, 'badge-a', s.fileDescMain],
     ['CCGameManager2.dat', s.fileFallback, 'badge-warn', s.fileDescMain2],
@@ -220,20 +232,36 @@ export function renderImportView(container, state, handlers) {
   ];
 
   container.appendChild(el('div', { className: 'import-spec' },
-    el('h2', { className: 'spec-title', text: s.quickPathsTitle }),
-    el('div', { className: 'quick-paths' },
-      buildCopyPathRow(s.quickPathMainLabel, MAIN_DIR_PATH, s, handlers.onNotify),
-      buildCopyPathRow(s.quickPathBILabel, BI_DIR_PATH, s, handlers.onNotify),
-    ),
-    el('h2', { className: 'spec-title', style: 'margin-top:16px', text: s.fileTableTitle }),
-    el('div', { className: 'table-scroll' },
-      el('table', { className: 'data-table' },
-        el('tbody', null,
-          specRows.map(([fname, req, cls, desc]) =>
-            el('tr', null,
-              el('td', { className: 'mono', style: 'white-space:nowrap;font-weight:600', text: fname }),
-              el('td', { style: 'white-space:nowrap' }, el('span', { className: `badge ${cls}`, text: req })),
-              el('td', { className: 'panel-sub', text: desc }),
+    el('details', {
+      className: 'sub-disclosure',
+      open: Boolean(state.allowBackupMain || state.importAdvancedOpen),
+      onToggle: (e) => handlers.onToggleImportAdvanced(e.target.open),
+    },
+      el('summary', { className: 'sub-summary' },
+        el('span', { className: 'audit-arrow', text: '▸' }),
+        s.advancedImportToggle,
+      ),
+      el('div', { className: 'sub-body' },
+        el('label', { className: 'check-row', style: 'margin-bottom:8px' },
+          el('input', {
+            type: 'checkbox',
+            checked: state.allowBackupMain,
+            disabled: state.parsing,
+            onChange: (e) => handlers.onToggleBackupMain(e.target.checked),
+          }),
+          el('span', { text: s.allowBackupMain }),
+        ),
+        el('p', { className: 'panel-sub', style: 'margin-bottom:12px', text: s.samePlayerWarn }),
+        el('div', { className: 'table-scroll' },
+          el('table', { className: 'data-table' },
+            el('tbody', null,
+              specRows.map(([fname, req, cls, desc]) =>
+                el('tr', null,
+                  el('td', { className: 'mono', style: 'white-space:nowrap;font-weight:600', text: fname }),
+                  el('td', { style: 'white-space:nowrap' }, el('span', { className: `badge ${cls}`, text: req })),
+                  el('td', { className: 'panel-sub', text: desc }),
+                ),
+              ),
             ),
           ),
         ),
