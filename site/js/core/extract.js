@@ -24,6 +24,7 @@ import {
   parseStrictUint,
   sanitizeLevelName,
 } from './keys.js';
+import { lookupLevelName } from './level-names.js';
 import { parseK146Sessions } from './sessions.js';
 
 const GD_TABLES = new Set(Object.keys(TABLE_KIND));
@@ -379,10 +380,16 @@ export async function decodeSaveFile(bytes, meta = {}) {
       sources.set(row.sourceKey, row);
     }
 
-    // Backfill missing display names for online levels from cached rows of same ID (never official!)
+    // Backfill missing display names for online levels from cached rows of same ID,
+    // then offline level-names fallback map (never touches official levels or overrides k2).
     for (const row of sources.values()) {
-      if (row.space === 'online' && !row.name && cachedNames.has(row.originalKey)) {
-        row.name = cachedNames.get(row.originalKey);
+      if (row.space === 'online' && !row.name) {
+        if (cachedNames.has(row.originalKey)) {
+          row.name = cachedNames.get(row.originalKey);
+        } else {
+          const fallbackName = lookupLevelName(row.levelID);
+          if (fallbackName) row.name = fallbackName;
+        }
       }
     }
 

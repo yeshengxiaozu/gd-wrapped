@@ -169,6 +169,11 @@ export const STRINGS = {
     hlPeakDays: '单日最多通关',
     hlNoData: '暂时没有记录',
     hlLevelCount: (n) => `${n} 关`,
+    notableSortDate: '日期',
+    notableSortAttDesc: 'att ↓',
+    notableSortAttAsc: 'att ↑',
+    hlShowAll: (n) => `展开全部 (${n})`,
+    hlShowLess: '收起',
     attemptsSuffix: '次（当前累计）',
 
     // Audit panel
@@ -188,7 +193,7 @@ export const STRINGS = {
     auditRowTargetB: '目标年会话候选 (B)',
     auditRowLaterA: '后续年份 BetterInfo (A)',
     auditRowLaterB: '后续年份会话候选 (B)',
-    auditRowUndated: '当前无法归年原关（含未推测的 Plat 等）',
+    auditRowUndated: '当前无法归年原关',
     auditRowUndatedPlat: '其中 Plat 未归年',
     auditRowPending: '最早记录与当前状态冲突待核',
     auditRowK146Fail: 'k146 二层解压/解析失败来源（仅影响该来源候选）',
@@ -216,6 +221,7 @@ export const STRINGS = {
     sortDateDesc: '日期新 → 旧',
     sortDateAsc: '日期旧 → 新',
     sortAttemptsDesc: '尝试次数高 → 低',
+    sortAttemptsAsc: '尝试次数低 → 高',
     sortStarsDesc: '星星/月亮高 → 低',
     sortNameAsc: '名称 A → Z',
     sortIdAsc: 'ID 升序',
@@ -249,6 +255,38 @@ export const STRINGS = {
     unknownVal: '未知',
     showMore: (n) => `显示更多（剩余 ${n} 条）`,
     pageFooter: '纯本地运行 · 与 RobTop / BetterInfo 无关联 · 不上传任何数据',
+    faqTitle: '常见问题（FAQ）',
+    faqBadge: '数据可能遗漏 · 隐私与口径说明',
+    faqItems: [
+      {
+        q: '为什么有些通关关卡没统计进来？（比如 2.208 刚出那段时间）',
+        a: 'GD 2.208 及更早版本（Save v < 50）主档本身不记录通关时间。如果你在 2.208 刚出时玩了一段时间纯净原版（没装 BetterInfo），那段时间通关的关卡既没有原版时间戳、也没有 BetterInfo 记录，客观上无法查到日期，所以不会强行算进今年。\n此外，漏选迁移前或历史备份（CCBetterInfoStats-premigration-*.dat、CCBetterInfoStats2.dat、stats_diffs.json），或者某些关卡多次通关 100%、缺少退出时间 k139、跨年边界不清、主档与 BetterInfo 状态冲突，都会被保守排除。可以在报告底部的「统计说明与高级选项」里查看具体原因和数量。',
+      },
+      {
+        q: '没装 BetterInfo 也能统计吗？Plat（平台）关会算吗？',
+        a: 'GD 2.209+（Save v ≥ 50）主档自带部分会话记录，不装 BetterInfo 也能统计到大多数近期 Classic 和满足单次通关条件的 Plat 关；但如果某个关在 2.209 之前就已经通关、或者会话记录不全，还是需要 BetterInfo 才能补全日期。若主档是 GD 2.2081 及以下（Save v < 50），则必须导入 BetterInfo 文件才会有日期。',
+      },
+      {
+        q: '为什么有的关卡只显示数字 ID，没有名字？',
+        a: '如果你清过 Saved Levels、云同步 Load 过存档或使用过清理类 mod，主档 GLM_03 里有时会缺少关卡名 k2。本站内置了一份来自 gd-search 的离线热门/Demon 关卡名映射表（约 11,877 条），纯本地自动补全；不在表里的冷门关或刚发布的新关仍会显示 ID，不会联网查询。',
+      },
+      {
+        q: '这里显示的通关日期一定是历史首通吗？星星/月亮是今年净增吗？',
+        a: '不一定。统计只基于你当前导入的这份存档快照（按北京时间 UTC+8 归年）。如果重装过、覆盖过存档或打过多次，日期只是当前能查到的最早记录，不一定等于人生首通。同一原关在普通 / Daily / Weekly / Gauntlet 多个来源下会按最早记录去重；难度、星星和月亮按当前存档分值相加，不等于今年净增。',
+      },
+      {
+        q: 'Extreme Demon 和明细表里的 att 是当年打的次数吗？',
+        a: '不是。att 读取的是主档 k18（当前累计尝试次数），包括往年练习、打过或通关后重玩的次数。如果某关没有记录 k18，按 att 正序或倒序排序时都会自动排在最后。',
+      },
+      {
+        q: '我的存档会被上传吗？需要拖入 CCLocalLevels.dat 吗？',
+        a: '不会。所有解析、统计和分享图生成都在你浏览器本地内存里完成，页面启用了 connect-src \'none\'（物理禁网），不会读取账号名或密码（GJA_* 会直接丢弃）。只需要 CCGameManager.dat（及可选的 BetterInfo 文件），不需要 CCLocalLevels.dat。',
+      },
+      {
+        q: '主档损坏怎么办？能混用不同账号的存档备份吗？',
+        a: '请不要混用不同账号的存档或 BetterInfo 备份，以免把别人的记录混进来。只有在 CCGameManager.dat 确实损坏打不开时，才在导入页展开「更多说明与文件清单」勾选使用 CCGameManager2.dat 顶替主档。',
+      },
+    ],
     noFilesWarning: '尚未选择有效文件',
     csvFormulaNotice: 'CSV 已启用 UTF-8 BOM 并对公式前缀进行转义。',
     exportDone: (name) => `已生成本地文件：${name}`,
@@ -489,6 +527,11 @@ export const STRINGS = {
     hlPeakDays: 'Busiest day',
     hlNoData: 'No records yet',
     hlLevelCount: (n) => `${n} levels`,
+    notableSortDate: 'Date',
+    notableSortAttDesc: 'att ↓',
+    notableSortAttAsc: 'att ↑',
+    hlShowAll: (n) => `Show all (${n})`,
+    hlShowLess: 'Show less',
     attemptsSuffix: 'attempts',
 
     auditToggle: 'Stats details & advanced',
@@ -507,7 +550,7 @@ export const STRINGS = {
     auditRowTargetB: 'Target-year candidates (B)',
     auditRowLaterA: 'Later-year BetterInfo (A)',
     auditRowLaterB: 'Later-year candidates (B)',
-    auditRowUndated: 'Undated completed levels (incl. uninferred Plat)',
+    auditRowUndated: 'Undated completed levels',
     auditRowUndatedPlat: 'Undated Plat levels',
     auditRowPending: 'Earliest BI record conflicts current state',
     auditRowK146Fail: 'k146 decode/parse failures (isolated per source)',
@@ -534,6 +577,7 @@ export const STRINGS = {
     sortDateDesc: 'Date: New → Old',
     sortDateAsc: 'Date: Old → New',
     sortAttemptsDesc: 'Attempts: High → Low',
+    sortAttemptsAsc: 'Attempts: Low → High',
     sortStarsDesc: 'Stars/Moons: High → Low',
     sortNameAsc: 'Name: A → Z',
     sortIdAsc: 'ID: Ascending',
@@ -567,6 +611,38 @@ export const STRINGS = {
     unknownVal: 'Unknown',
     showMore: (n) => `Show more (${n} remaining)`,
     pageFooter: 'Local only · Unaffiliated with RobTop / BetterInfo · Zero uploads',
+    faqTitle: 'FAQ',
+    faqBadge: 'Possible gaps · Privacy & methodology',
+    faqItems: [
+      {
+        q: 'Why are some cleared levels missing (especially from early 2.208)?',
+        a: 'GD 2.208 and older saves (Save v < 50) do not record completion timestamps on their own. If you played vanilla without BetterInfo when 2.208 first came out, clears from that period have neither vanilla session timestamps nor BetterInfo logs, so their dates cannot be recovered and are not forced into this year.\nMissing backup files (CCBetterInfoStats-premigration-*.dat, CCBetterInfoStats2.dat, stats_diffs.json), multiple 100% completions, missing exit timestamp (k139), unclear year boundaries, or main-save/BetterInfo conflicts are also excluded conservatively. Expand "Stats details & advanced" on the report page to inspect exact counts.',
+      },
+      {
+        q: 'Does it work without BetterInfo? Are Platformer (Plat) levels included?',
+        a: 'On GD 2.209+ (Save v ≥ 50), the main save includes vanilla session records, so both Classic and eligible single-win Plat levels can be counted without BetterInfo. However, clears from before 2.209 or with incomplete session data still need BetterInfo. Saves from GD 2.2081 or earlier (Save v < 50) require BetterInfo to produce any dates.',
+      },
+      {
+        q: 'Why do some levels show a numeric ID instead of a name?',
+        a: 'After clearing Saved Levels, loading a cloud save, or using cleanup mods, GLM_03 may omit the cached level name (k2). An offline lookup table of ~11,877 popular/Demon online levels synced from gd-search fills in missing names locally. Unlisted or brand-new levels stay as numeric IDs — nothing is fetched online.',
+      },
+      {
+        q: 'Are dates guaranteed to be first-ever clears? Are stars/moons net gain for the year?',
+        a: 'No. Everything is computed from your current save snapshot in UTC+8. If a save was overwritten, reinstalled, or a level was rebeaten, the date reflects the earliest traceable record, not necessarily your first-ever win. Duplicate wins across Normal / Daily / Weekly / Gauntlet are deduplicated by earliest date; difficulty, stars, and moons sum current ratings rather than net gain.',
+      },
+      {
+        q: 'Do Extreme Demon and table attempts (att) only count this year?',
+        a: 'No. att comes from k18 (current cumulative attempts), including prior years and post-completion replays. Levels missing k18 are always sorted last in both ascending and descending att order.',
+      },
+      {
+        q: 'Is my save uploaded? Do I need CCLocalLevels.dat?',
+        a: 'Never. Parsing, aggregation, and share-card rendering all run in browser memory under connect-src \'none\' (no network access). Credentials (GJA_*) are discarded immediately. Only CCGameManager.dat (and optional BetterInfo files) are needed — CCLocalLevels.dat is not used.',
+      },
+      {
+        q: 'What if my main save is corrupted? Can I mix backups from different accounts?',
+        a: 'Never mix saves or BetterInfo backups from different accounts. Only enable the CCGameManager2.dat fallback under "More details & file list" if CCGameManager.dat cannot be read.',
+      },
+    ],
     noFilesWarning: 'No valid files selected yet',
     csvFormulaNotice: 'CSV includes UTF-8 BOM and escapes spreadsheet formula prefixes.',
     exportDone: (name) => `Saved local file: ${name}`,

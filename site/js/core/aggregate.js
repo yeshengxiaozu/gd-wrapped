@@ -561,6 +561,8 @@ export function aggregateView(dataset, options = {}) {
         return b.ts - a.ts || a.levelID - b.levelID;
       case 'attempts_desc':
         return (b.attempts ?? -1) - (a.attempts ?? -1) || b.ts - a.ts;
+      case 'attempts_asc':
+        return (a.attempts ?? Number.MAX_SAFE_INTEGER) - (b.attempts ?? Number.MAX_SAFE_INTEGER) || a.ts - b.ts;
       case 'stars_desc':
         return (b.starsOrMoons ?? -1) - (a.starsOrMoons ?? -1) || b.ts - a.ts;
       case 'name_asc': {
@@ -598,6 +600,32 @@ export function aggregateView(dataset, options = {}) {
     filteredTotal: sorted.length,
     filteredCandidateCount,
   };
+}
+
+/**
+ * Return all target-year notable Demons (Extreme -> Insane -> any Demon), sorted by
+ * date (default), attempts descending, or attempts ascending (null attempts always last).
+ */
+export function sortNotableDemons(view, sortMode = 'date') {
+  const rows = Array.isArray(view?.allRows) ? view.allRows : [];
+  const kind = view?.summary?.highlights?.notableLabel;
+  let pool;
+  if (kind === 'extreme') {
+    pool = rows.filter((r) => r.isDemon && r.demonDiff === 'Extreme');
+  } else if (kind === 'insane') {
+    pool = rows.filter((r) => r.isDemon && r.demonDiff === 'Insane');
+  } else {
+    pool = rows.filter((r) => r.isDemon);
+  }
+  const out = pool.slice();
+  if (sortMode === 'att_desc') {
+    out.sort((a, b) => (b.attempts ?? -1) - (a.attempts ?? -1) || a.ts - b.ts || a.levelID - b.levelID);
+  } else if (sortMode === 'att_asc') {
+    out.sort((a, b) => (a.attempts ?? Number.MAX_SAFE_INTEGER) - (b.attempts ?? Number.MAX_SAFE_INTEGER) || a.ts - b.ts || a.levelID - b.levelID);
+  } else {
+    out.sort((a, b) => a.ts - b.ts || a.levelID - b.levelID);
+  }
+  return out;
 }
 
 function countYearB(dataset, yearStart, yearEnd) {

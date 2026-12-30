@@ -857,6 +857,65 @@ input:focus {
   margin-bottom: 6px;
 }
 
+.hl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.hl-head .hl-label {
+  margin-bottom: 0;
+}
+
+.hl-sort {
+  display: inline-flex;
+  border: 1px solid var(--hair);
+}
+
+.hl-sort-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid var(--hair);
+  background: transparent;
+  color: var(--muted);
+  font: 600 10px/1 var(--display);
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.hl-sort-btn:last-child {
+  border-right: 0;
+}
+
+.hl-sort-btn:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.hl-sort-btn.is-active {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.hl-more-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 11px/1.2 var(--display);
+  padding: 6px 0 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hl-more-btn:hover {
+  color: var(--ink);
+}
+
 .hl-name {
   font-weight: 700;
   font-size: 13px;
@@ -944,6 +1003,40 @@ input:focus {
 
 .audit-details[open] .audit-arrow {
   transform: rotate(90deg);
+}
+
+.faq-list {
+  padding: 4px 16px 14px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  gap: 0;
+}
+
+.faq-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--hair);
+}
+
+.faq-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.faq-q {
+  margin: 0 0 6px;
+  font: 700 13px/1.35 var(--interface);
+  color: var(--ink);
+}
+
+.faq-a {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.faq-a + .faq-a {
+  margin-top: 6px;
 }
 
 .audit-badge {

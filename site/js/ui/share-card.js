@@ -1,6 +1,7 @@
 // Pure-local HTML5 Canvas Share Card PNG generator (1080 x 1260, zero external fonts/assets).
 // Designed in Contour drafting-sheet style for crisp sharing in QQ groups / social feeds.
 
+import { sortNotableDemons } from '../core/aggregate.js';
 import { diffLabel, t } from '../core/i18n.js';
 import { el, triggerDownload } from './dom.js';
 
@@ -403,18 +404,28 @@ export function drawShareCard(canvas, dataset, view, options = {}) {
   ctx.textAlign = 'left';
   ctx.fillStyle = p.muted;
   ctx.font = `700 13px ${UI_FONT}`;
-  ctx.fillText(s.hlNotables(hl.notableLabel), mx + 20, hY + 18);
-  if (hl.notableDemons.length > 0) {
-    hl.notableDemons.slice(0, 2).forEach((rec, i) => {
+  const notableRows = sortNotableDemons(view, options.notableSort || 'date');
+  const cardATitle = notableRows.length > 0
+    ? `${s.hlNotables(hl.notableLabel)} (${notableRows.length})`
+    : s.hlNotables(hl.notableLabel);
+  ctx.fillText(cardATitle, mx + 20, hY + 18);
+  if (notableRows.length > 0) {
+    notableRows.slice(0, 2).forEach((rec, i) => {
       const ry = hY + 46 + i * 32;
+      const diffShort = rec.demonDiff ? diffLabel(lang, rec.demonDiff).replace(' Demon', '') : '';
+      let rightLabel = diffShort || rec.date;
+      if (rec.attempts !== null) {
+        const attStr = `${rec.attempts.toLocaleString()} att`;
+        rightLabel = hl.notableLabel === 'extreme' ? attStr : `${attStr}${diffShort ? ` · ${diffShort}` : ''}`;
+      }
       ctx.fillStyle = p.ink;
       ctx.font = `700 18px ${UI_FONT}`;
       ctx.textAlign = 'left';
-      ctx.fillText(fitText(ctx, rec.name ?? String(rec.levelID), cardW - 140), mx + 20, ry);
+      ctx.fillText(fitText(ctx, rec.name ?? String(rec.levelID), cardW - 190), mx + 20, ry);
       ctx.fillStyle = p.muted;
       ctx.font = `600 12px ${DISPLAY_FONT}`;
       ctx.textAlign = 'right';
-      ctx.fillText(rec.demonDiff ? diffLabel(lang, rec.demonDiff).replace(' Demon', '') : rec.date, mx + cardW - 20, ry + 4);
+      ctx.fillText(rightLabel, mx + cardW - 20, ry + 4);
     });
   } else {
     ctx.fillStyle = p.muted;
@@ -525,6 +536,7 @@ export function renderShareCardModal(state, view, handlers) {
       lang: state.lang,
       scheme: state.shareCardScheme,
       nickname: state.shareCardName,
+      notableSort: state.notableSort,
     });
   };
 

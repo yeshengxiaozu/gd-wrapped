@@ -3,11 +3,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aggregateView, buildDataset, detectDataGaps, isLegacySaveVersion } from '../site/js/core/aggregate.js';
+import { aggregateView, buildDataset, detectDataGaps, isLegacySaveVersion, sortNotableDemons } from '../site/js/core/aggregate.js';
 import { createSyntheticDemoDataset } from '../site/js/core/demo-data.js';
 import { buildCsvExport, buildHtmlReportExport, buildJsonExport, escapeCsvCell, escapeHtml } from '../site/js/core/export.js';
 import { decodeSaveFile } from '../site/js/core/extract.js';
 import { defaultCutoffSec, parseUtc8DateTimeInput, utc8YearStartSec } from '../site/js/core/keys.js';
+import { lookupLevelName } from '../site/js/core/level-names.js';
 import { parseAttemptSequence, parseK146Sessions } from '../site/js/core/sessions.js';
 import { parsePlistByteStream } from '../site/js/parse/xml-plist.js';
 
@@ -317,8 +318,8 @@ test('Group B candidates: k136 only, k146 only, 100x2, corrupt k146, Plat, UTC+8
       203: { k1: 203, k2: 'Double 100', k18: 4, k19: 100, k23: 3, k26: 5, k133: 2, k136: '50,100x2', k138: tOct, k139: tOct + 100, k145: 1 },
       // 6. Rejected B: 100 in both k136 and k146
       204: { k1: 204, k2: 'Split Double 100', k18: 4, k19: 100, k23: 3, k26: 5, k133: 2, k136: '100', k138: tOct + 50, k139: tOct + 100, k145: 1, k146: k146With100 },
-      // 7. Rejected B: Plat level with 100
-      205: { k1: 205, k2: 'Plat Checkpoint', k18: 4, k19: 100, k23: 5, k26: 8, k133: 2, k136: '100', k138: tOct, k139: tOct + 50, k145: 1 },
+      // 7. Valid Group B: Plat level with k145=1, single 100, and valid k139
+      205: { k1: 205, k2: 'Plat Single Win', k18: 4, k19: 100, k23: 5, k26: 8, k133: 2, k136: '100', k138: tOct, k139: tOct + 50, k145: 1 },
       // 8. Rejected B: unknown mode (missing k23)
       206: { k1: 206, k2: 'Unknown Mode', k18: 4, k19: 100, k26: 5, k133: 2, k136: '100', k138: tOct, k139: tOct + 50, k145: 1 },
       // 9. Rejected B: cross-year session
@@ -360,10 +361,11 @@ test('Group B candidates: k136 only, k146 only, 100x2, corrupt k146, Plat, UTC+8
   assert.equal(viewA.summary.starsTotal, 10);
   assert.equal(viewA.summary.moonsTotal, 7);
 
-  // Default A + B: 101 + 209 + 201 + 202 = 4
-  assert.equal(viewAB.summary.totalLevels, 4);
+  // Default A + B: 101 + 209 + 201 + 202 + 205 (Plat!) = 5
+  assert.equal(viewAB.summary.totalLevels, 5);
   assert.equal(viewAB.summary.countA, 2);
-  assert.equal(viewAB.summary.countB, 2);
+  assert.equal(viewAB.summary.countB, 3);
+  assert.equal(viewAB.summary.moonsTotal, 15);
   assert.equal(viewAB.summary.demonDiffs.Unknown, 1); // Level 202 has k76=99
   assert.equal(viewAB.summary.hints.crossDayCount, 1);
   assert.equal(viewAB.yearFunnel.priorYearA, 1); // Level 102 in 2025
@@ -377,8 +379,12 @@ test('Group B candidates: k136 only, k146 only, 100x2, corrupt k146, Plat, UTC+8
   assert.equal(row202.sessionKind, 'archived');
   assert.equal(row202.singlePointShape, false);
 
+  const row205 = viewAB.allRows.find((r) => r.levelID === 205);
+  assert.equal(row205.mode, 'plat');
+  assert.equal(row205.group, 'B');
+
   assert.equal(ds.audit.groupBExcluded.multiple_100_in_sessions, 2);
-  assert.equal(ds.audit.groupBExcluded.plat_excluded, 1);
+  assert.equal(ds.audit.groupBExcluded.plat_excluded, undefined);
   assert.equal(ds.audit.groupBExcluded.mode_unknown, 1);
   assert.equal(ds.audit.groupBExcluded.cross_year_boundary_unclear, 1);
   assert.equal(ds.audit.groupBExcluded.has_minus_one_marker, 1);
@@ -568,4 +574,54 @@ test('detectDataGaps flags leading half-year gap, middle gap, majority empty, no
   // Legacy save WITH BetterInfo and healthy year does not trigger a gap warning
   const legacyWithBi = detectDataGaps(mkDs({ hasBI: true, comp: 50, undated: 0, binaryVersion: 47 }), 2026, mkSummary([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]));
   assert.deepEqual(legacyWithBi, []);
+});
+
+test('offline level-names fallback fills missing online k2 without overriding save k2 or official levels', async () => {
+  assert.equal(lookupLevelName(129808953), 'Zenith');
+  assert.equal(lookupLevelName(71692057), 'Based Gang');
+  assert.equal(lookupLevelName(1), null); // Official level IDs (< 128) excluded from online fallback
+
+  const xml = buildMainPlist({
+    glm01: {
+      1: { k1: 1, k18: 5, k19: 100, k23: 3, k26: 1 }, // Official ID 1 missing k2 must NOT pull online fallback
+    },
+    glm03: {
+      129808953: { k1: 129808953, k18: 4321, k19: 100, k23: 3, k25: 1, k26: 10, k76: 6 }, // Missing k2 -> Zenith
+      71692057: { k1: 71692057, k2: 'Custom Local Name', k18: 1500, k19: 100, k23: 3, k25: 1, k26: 10, k76: 6 }, // Explicit k2 wins
+    },
+    gsCompleted: { n_1: '1', c_129808953: '1', c_71692057: '1' },
+  });
+  const doc = await decodeSaveFile(await encodeGdDat(xml), { name: 'CCGameManager.dat' });
+  assert.equal(doc.sources.get('1_1_0_false').name, null);
+  assert.equal(doc.sources.get('129808953_3_0_false').name, 'Zenith');
+  assert.equal(doc.sources.get('71692057_3_0_false').name, 'Custom Local Name');
+});
+
+test('sortNotableDemons and table attempts_asc handle Extreme Demons across >8 entries and null attempts last', () => {
+  const rows = [
+    { levelID: 1, ts: 100, isDemon: true, demonDiff: 'Extreme', attempts: 500 },
+    { levelID: 2, ts: 200, isDemon: true, demonDiff: 'Extreme', attempts: null },
+    { levelID: 3, ts: 300, isDemon: true, demonDiff: 'Extreme', attempts: 12000 },
+    { levelID: 4, ts: 400, isDemon: true, demonDiff: 'Extreme', attempts: 0 },
+    { levelID: 5, ts: 500, isDemon: true, demonDiff: 'Extreme', attempts: 2400 },
+    { levelID: 6, ts: 600, isDemon: true, demonDiff: 'Extreme', attempts: 900 },
+    { levelID: 7, ts: 700, isDemon: true, demonDiff: 'Extreme', attempts: 3500 },
+    { levelID: 8, ts: 800, isDemon: true, demonDiff: 'Extreme', attempts: 1800 },
+    { levelID: 9, ts: 900, isDemon: true, demonDiff: 'Extreme', attempts: 42000 },
+    { levelID: 10, ts: 1000, isDemon: true, demonDiff: 'Insane', attempts: 99999 },
+  ];
+  const mockView = { allRows: rows, summary: { highlights: { notableLabel: 'extreme' } } };
+
+  assert.deepEqual(sortNotableDemons(mockView, 'date').map((r) => r.levelID), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(sortNotableDemons(mockView, 'att_desc').map((r) => r.levelID), [9, 3, 7, 5, 8, 6, 1, 4, 2]);
+  assert.deepEqual(sortNotableDemons(mockView, 'att_asc').map((r) => r.levelID), [4, 1, 6, 8, 5, 7, 3, 9, 2]);
+
+  // Full table sortBy: 'attempts_asc' keeps null attempts strictly at the end
+  const ds = createSyntheticDemoDataset();
+  const demoView = aggregateView(ds, { year: 2026, includeCandidates: true, filters: { sortBy: 'attempts_asc' } });
+  const atts = demoView.filteredRows.map((r) => r.attempts);
+  const firstNull = atts.indexOf(null);
+  const nonNulls = firstNull === -1 ? atts : atts.slice(0, firstNull);
+  if (firstNull !== -1) assert.ok(atts.slice(firstNull).every((v) => v === null));
+  for (let i = 1; i < nonNulls.length; i++) assert.ok(nonNulls[i] >= nonNulls[i - 1]);
 });

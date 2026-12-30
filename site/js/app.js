@@ -9,6 +9,7 @@ import { decodeSaveFile } from './core/extract.js';
 import { t } from './core/i18n.js';
 import { defaultCutoffSec, parseUtc8DateTimeInput, toUtc8Parts, utc8YearEndInclusiveSec } from './core/keys.js';
 import { triggerDownload } from './ui/dom.js';
+import { renderFaqSection } from './ui/faq-view.js';
 import { renderImportView } from './ui/import-view.js';
 import { renderReportView } from './ui/report-view.js';
 import { renderShareCardModal } from './ui/share-card.js';
@@ -72,6 +73,9 @@ const state = {
   shareCardOpen: false,
   shareCardScheme: initialScheme(),
   shareCardName: '',
+  notableSort: 'date',
+  notableExpanded: false,
+  faqOpen: false,
   tableLimit: 100,
   filters: {
     month: '',
@@ -156,6 +160,7 @@ function render() {
   applyChrome();
   const importSec = document.getElementById('view-import');
   const reportSec = document.getElementById('view-report');
+  const faqSec = document.getElementById('view-faq');
 
   if (!state.dataset) {
     importSec.hidden = false;
@@ -168,6 +173,9 @@ function render() {
     const view = getCurrentView();
     renderReportView(reportSec, state, view, handlers);
     syncShareModal(view);
+  }
+  if (faqSec) {
+    renderFaqSection(faqSec, state, handlers);
   }
 }
 
@@ -372,6 +380,8 @@ const handlers = {
     state.includeCandidates = true;
     state.auditOpen = false;
     state.exportOpen = false;
+    state.notableSort = 'date';
+    state.notableExpanded = false;
     resetFilters();
     render();
   },
@@ -413,6 +423,8 @@ const handlers = {
     state.exportOpen = false;
     state.selectedFiles = []; // Drop OS File handles once extracted
     state.lastFileLog = null;
+    state.notableSort = 'date';
+    state.notableExpanded = false;
     resetFilters();
     render();
   },
@@ -427,6 +439,8 @@ const handlers = {
     state.auditOpen = false;
     state.shareCardOpen = false;
     state.includeCandidates = true;
+    state.notableSort = 'date';
+    state.notableExpanded = false;
     resetFilters();
     render();
   },
@@ -496,6 +510,14 @@ const handlers = {
     resetFilters();
     render();
   },
+  onNotableSortChange(sortMode) {
+    state.notableSort = sortMode === 'att_desc' || sortMode === 'att_asc' ? sortMode : 'date';
+    render();
+  },
+  onToggleNotableExpanded() {
+    state.notableExpanded = !state.notableExpanded;
+    render();
+  },
   onShowMore(delta) {
     state.tableLimit += delta;
     render();
@@ -505,6 +527,9 @@ const handlers = {
   },
   onToggleImportAdvanced(open) {
     state.importAdvancedOpen = Boolean(open);
+  },
+  onToggleFaq(open) {
+    state.faqOpen = Boolean(open);
   },
   onOpenShareCard() {
     state.exportOpen = false;

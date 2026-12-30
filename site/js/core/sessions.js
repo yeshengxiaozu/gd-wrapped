@@ -118,7 +118,7 @@ export function parseK146Sessions(text) {
  * Evaluate Group B conservative vanilla session candidate eligibility for a single source row.
  * Preconditions checked here (cross-year BetterInfo conflict is checked in aggregate.js):
  *   1. Currently completed (k19=100 AND GS_completed mark)
- *   2. Explicit Classic mode (k23 in 0..4; Plat and unknown excluded)
+ *   2. Explicit Classic or Plat mode (k23 in 0..5; unknown excluded)
  *   3. No k146 decode / truncation / k136 truncation failure
  *   4. k145 === 1
  *   5. Total 100 count across current (k138 + k136) + archived (k146) == 1
@@ -133,8 +133,7 @@ export function parseK146Sessions(text) {
  */
 export function evaluateSessionCandidate(src, cutoffSec) {
   if (!src.completed) return { eligible: false, reason: 'not_completed' };
-  if (src.mode === 'plat') return { eligible: false, reason: 'plat_excluded' };
-  if (src.mode !== 'classic') return { eligible: false, reason: 'mode_unknown' };
+  if (src.mode !== 'classic' && src.mode !== 'plat') return { eligible: false, reason: 'mode_unknown' };
   if (src.k146Error) return { eligible: false, reason: 'k146_corrupt' };
   if (src.k136Truncated) return { eligible: false, reason: 'k136_corrupt' };
   if (src.rawK133 !== null && src.rawK133 !== '2') return { eligible: false, reason: 'unsupported_k133' };

@@ -1,7 +1,7 @@
 // Main interactive report view: clean unified visuals (no A/B jargon or dashed boxes on primary surface).
 // The strict "BetterInfo dates only" toggle and full pipeline audit stay tucked inside the collapsed details panel.
 
-import { isLegacySaveVersion } from '../core/aggregate.js';
+import { isLegacySaveVersion, sortNotableDemons } from '../core/aggregate.js';
 import { diffLabel, errorLabel, formatGapMessage, modeLabel, originLabel, reasonLabel, t } from '../core/i18n.js';
 import { DEMON_DIFF_ORDER, formatUtc8DateTime, formatUtc8DateTimeInput, utc8YearEndInclusiveSec } from '../core/keys.js';
 import { buildCalendarChart, buildMonthlyChart } from './charts.js';
@@ -290,14 +290,47 @@ export function renderReportView(container, state, view, handlers) {
       )
     : el('p', { className: 'panel-sub', text: s.hlNoData });
 
-  const notableList = hl.notableDemons.length
-    ? el('ul', { className: 'hl-list' },
-        hl.notableDemons.slice(0, 5).map((r) =>
-          el('li', null,
-            el('span', { text: r.name ?? String(r.levelID) }),
-            el('span', { className: 'mono', style: 'color:var(--muted);white-space:nowrap', text: r.date }),
-          ),
+  const notableAll = sortNotableDemons(view, state.notableSort || 'date');
+  const notableCap = state.notableExpanded ? notableAll.length : 8;
+  const notableShown = notableAll.slice(0, notableCap);
+  const notableSort = state.notableSort || 'date';
+  const notableSortBar = notableAll.length > 1
+    ? el('div', { className: 'hl-sort', role: 'group', 'aria-label': s.hlNotables(hl.notableLabel) },
+        [
+          ['date', s.notableSortDate],
+          ['att_desc', s.notableSortAttDesc],
+          ['att_asc', s.notableSortAttAsc],
+        ].map(([mode, label]) => el('button', {
+          type: 'button',
+          className: `hl-sort-btn${notableSort === mode ? ' is-active' : ''}`,
+          'aria-pressed': notableSort === mode ? 'true' : 'false',
+          onClick: () => handlers.onNotableSortChange(mode),
+          text: label,
+        })),
+      )
+    : null;
+
+  const notableList = notableAll.length
+    ? el('div', null,
+        el('ul', { className: 'hl-list' },
+          notableShown.map((r) => {
+            const metaText = r.attempts !== null
+              ? `${r.attempts.toLocaleString()} att · ${r.date}`
+              : r.date;
+            return el('li', null,
+              el('span', { text: r.name ?? String(r.levelID) }),
+              el('span', { className: 'mono', style: 'color:var(--muted);white-space:nowrap', text: metaText }),
+            );
+          }),
         ),
+        notableAll.length > 8
+          ? el('button', {
+              type: 'button',
+              className: 'hl-more-btn',
+              onClick: handlers.onToggleNotableExpanded,
+              text: state.notableExpanded ? s.hlShowLess : s.hlShowAll(notableAll.length),
+            })
+          : null,
       )
     : el('p', { className: 'panel-sub', text: s.hlNoData });
 
@@ -331,7 +364,10 @@ export function renderReportView(container, state, view, handlers) {
           peakList,
         ),
         el('div', { className: 'hl-block' },
-          el('div', { className: 'hl-label', text: s.hlNotables(hl.notableLabel) }),
+          el('div', { className: 'hl-head' },
+            el('div', { className: 'hl-label', text: notableAll.length > 0 ? `${s.hlNotables(hl.notableLabel)} (${notableAll.length})` : s.hlNotables(hl.notableLabel) }),
+            notableSortBar,
+          ),
           notableList,
         ),
       ),
@@ -387,6 +423,7 @@ export function renderReportView(container, state, view, handlers) {
       el('option', { value: 'date_desc', selected: f.sortBy === 'date_desc', text: s.sortDateDesc }),
       el('option', { value: 'date_asc', selected: f.sortBy === 'date_asc', text: s.sortDateAsc }),
       el('option', { value: 'attempts_desc', selected: f.sortBy === 'attempts_desc', text: s.sortAttemptsDesc }),
+      el('option', { value: 'attempts_asc', selected: f.sortBy === 'attempts_asc', text: s.sortAttemptsAsc }),
       el('option', { value: 'stars_desc', selected: f.sortBy === 'stars_desc', text: s.sortStarsDesc }),
       el('option', { value: 'name_asc', selected: f.sortBy === 'name_asc', text: s.sortNameAsc }),
       el('option', { value: 'id_asc', selected: f.sortBy === 'id_asc', text: s.sortIdAsc }),
