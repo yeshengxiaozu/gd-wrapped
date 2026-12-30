@@ -73,13 +73,17 @@ export const STRINGS = {
     scopeSubNoBI: '没导入 BetterInfo，目前只有能从主档认出的日期。',
     scopeSubCaveat: '按北京时间（UTC+8）统计，只算当前存档里能查到通关日期的关卡。',
     gapBannerTitle: '有几个月好像缺数据了',
+    gapBannerTitleEmpty: '今年没有查到通关日期',
+    gapLegacyNoBI: (v) => `检测到较旧的存档格式（Save v${v}，GD 2.2081 及以下），主档本身不记录通关时间，需要导入 BetterInfo 文件（CCBetterInfoStats*.dat）。`,
     gapNoBI: '没导入 BetterInfo 文件（CCBetterInfoStats*.dat），大部分历史通关日期可能没进来。',
     gapYearEmpty: (comp) => `存档里共有 ${comp} 关已通关，但今年没有查到通关日期。`,
     gapLeadingMonths: (sM, eM) => `${sM}～${eM} 月一条记录都没有，可能漏选了早期或迁移前的 BetterInfo 备份。`,
     gapConsecutiveMonths: (sM, eM) => `${sM}～${eM} 月一条记录都没有，这段时间的数据可能不全。`,
     gapMajorityEmpty: (empty, elapsed) => `今年已过去的 ${elapsed} 个月里有 ${empty} 个月没记录，总数可能偏少。`,
     gapHighUndated: (count, total, pct) => `存档里 ${total} 关已通关，还有 ${count} 关（${pct}%）查不到日期。`,
+    gapHintNoBI: '点「清空重选」，把 BetterInfo 文件夹里的 CCBetterInfoStats.dat（如有 CCBetterInfoStats-premigration-*.dat、CCBetterInfoStats2.dat 或 stats_diffs.json 也一起选上）拖进来。',
     gapHint: '如果文件夹里还有 CCBetterInfoStats-premigration-*.dat 或 CCBetterInfoStats2.dat，点「清空重选」一起拖进来能补不少。',
+    legacySaveTag: 'GD 2.2081 及以下',
     yearLabel: '年份',
     strictSwitch: '只算 BetterInfo 记下时间的关卡',
     strictSwitchHint: '打开后只统计 BetterInfo 明确记了通关时间的关卡，不包含从游戏自带记录补出的日期。',
@@ -391,13 +395,17 @@ export const STRINGS = {
     scopeSubNoBI: 'No BetterInfo file loaded — only dates found in the main save are shown.',
     scopeSubCaveat: 'UTC+8 timezone · includes only levels with a traceable completion date.',
     gapBannerTitle: 'Some months look empty',
+    gapBannerTitleEmpty: 'No completion dates found for this year',
+    gapLegacyNoBI: (v) => `Detected an older save format (Save v${v}, GD 2.2081 or earlier), which does not record completion timestamps on its own. Please import your BetterInfo files (CCBetterInfoStats*.dat).`,
     gapNoBI: 'No BetterInfo file (CCBetterInfoStats*.dat) was loaded, so most completion dates are likely missing.',
     gapYearEmpty: (comp) => `Your save has ${comp} completed levels, but none have a date in this year.`,
     gapLeadingMonths: (sM, eM) => `No records from month ${sM} to ${eM} — you may be missing an older BetterInfo backup.`,
     gapConsecutiveMonths: (sM, eM) => `No records across months ${sM}–${eM}; stats for that stretch may be incomplete.`,
     gapMajorityEmpty: (empty, elapsed) => `${empty} of ${elapsed} elapsed months have no records; totals may be low.`,
     gapHighUndated: (count, total, pct) => `${count} of ${total} completed levels (${pct}%) have no date attached.`,
+    gapHintNoBI: 'Click "Clear & reload" and drop in CCBetterInfoStats.dat from your BetterInfo folder (plus CCBetterInfoStats-premigration-*.dat, CCBetterInfoStats2.dat, or stats_diffs.json if present).',
     gapHint: 'If you have CCBetterInfoStats-premigration-*.dat or CCBetterInfoStats2.dat, click "Clear & reload" and drop them in too.',
+    legacySaveTag: 'GD ≤2.2081',
     yearLabel: 'Year',
     strictSwitch: 'Only count BetterInfo-dated clears',
     strictSwitchHint: 'Turn on to hide dates supplemented from vanilla save fields and keep only explicit BetterInfo timestamps.',
@@ -683,6 +691,7 @@ export function diffLabel(lang, diff) {
 export function formatGapMessage(lang, gap) {
   const s = t(lang);
   switch (gap.code) {
+    case 'legacy_save_no_bi': return s.gapLegacyNoBI(gap.binaryVersion);
     case 'no_betterinfo': return s.gapNoBI;
     case 'year_empty_with_completions': return s.gapYearEmpty(gap.completedCount);
     case 'leading_gap': return s.gapLeadingMonths(gap.startMonth, gap.endMonth);

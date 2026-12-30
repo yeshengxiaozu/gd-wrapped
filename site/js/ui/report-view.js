@@ -1,6 +1,7 @@
 // Main interactive report view: clean unified visuals (no A/B jargon or dashed boxes on primary surface).
 // The strict "BetterInfo dates only" toggle and full pipeline audit stay tucked inside the collapsed details panel.
 
+import { isLegacySaveVersion } from '../core/aggregate.js';
 import { diffLabel, errorLabel, formatGapMessage, modeLabel, originLabel, reasonLabel, t } from '../core/i18n.js';
 import { DEMON_DIFF_ORDER, formatUtc8DateTime, formatUtc8DateTimeInput, utc8YearEndInclusiveSec } from '../core/keys.js';
 import { buildCalendarChart, buildMonthlyChart } from './charts.js';
@@ -64,14 +65,15 @@ export function renderReportView(container, state, view, handlers) {
     ));
   }
 
-  // Prominent missing-data warning banner (e.g. first half of year empty, no BetterInfo, high undated ratio)
+  // Prominent missing-data warning banner (e.g. first half of year empty, no BetterInfo, legacy save, high undated ratio)
   if (view.dataGaps && view.dataGaps.length > 0) {
+    const isYearEmpty = sum.totalLevels === 0 && view.dataGaps.some((g) => g.code === 'year_empty_with_completions');
     container.appendChild(el('div', { className: 'banner banner-warn banner-stack', role: 'alert' },
-      el('strong', { text: s.gapBannerTitle }),
+      el('strong', { text: isYearEmpty ? s.gapBannerTitleEmpty : s.gapBannerTitle }),
       el('ul', { className: 'gap-list' },
         view.dataGaps.map((g) => el('li', { text: formatGapMessage(state.lang, g) })),
       ),
-      el('span', { className: 'gap-hint', text: s.gapHint }),
+      el('span', { className: 'gap-hint', text: ds.hasBetterInfo ? s.gapHint : s.gapHintNoBI }),
     ));
   }
 
@@ -122,7 +124,11 @@ export function renderReportView(container, state, view, handlers) {
           el('span', null, `${s.tzLabel}: `, el('strong', { text: s.tzValue })),
           el('span', null, `${s.cutoffLabel}: `, el('strong', { className: 'mono', text: formatUtc8DateTime(ds.cutoffSec) })),
           el('span', null, `${s.filesSummaryLabel}: `, el('strong', { text: loadedTypes.join(' + ') || '—' })),
-          ds.binaryVersion ? el('span', null, 'Save v', el('strong', { className: 'mono', text: String(ds.binaryVersion) })) : null,
+          ds.binaryVersion ? el('span', null,
+            'Save v',
+            el('strong', { className: 'mono', text: String(ds.binaryVersion) }),
+            isLegacySaveVersion(ds.binaryVersion) ? ` (${s.legacySaveTag})` : null,
+          ) : null,
         ),
         el('p', { className: 'scope-caveat', text: s.scopeSubCaveat }),
       ),

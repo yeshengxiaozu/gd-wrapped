@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aggregateView, buildDataset, detectDataGaps } from '../site/js/core/aggregate.js';
+import { aggregateView, buildDataset, detectDataGaps, isLegacySaveVersion } from '../site/js/core/aggregate.js';
 import { createSyntheticDemoDataset } from '../site/js/core/demo-data.js';
 import { buildCsvExport, buildHtmlReportExport, buildJsonExport, escapeCsvCell, escapeHtml } from '../site/js/core/export.js';
 import { decodeSaveFile } from '../site/js/core/extract.js';
@@ -510,9 +510,10 @@ test('detectDataGaps flags leading half-year gap, middle gap, majority empty, no
     totalLevels: totals.reduce((a, b) => a + b, 0),
     byMonth: totals.map((total, idx) => ({ month: idx + 1, total, countA: total, countB: 0 })),
   });
-  const mkDs = ({ cutoff = '2026-12-30T02:27:00', hasBI = true, comp = 100, undated = 0 } = {}) => ({
+  const mkDs = ({ cutoff = '2026-12-30T02:27:00', hasBI = true, comp = 100, undated = 0, binaryVersion = null } = {}) => ({
     cutoffSec: tsUtc8(cutoff),
     hasBetterInfo: hasBI,
+    binaryVersion,
     audit: { completedOriginalCount: comp, undatedOriginalCount: undated },
   });
 
@@ -540,9 +541,31 @@ test('detectDataGaps flags leading half-year gap, middle gap, majority empty, no
   );
   assert.deepEqual(midYearCutoff, []);
 
-  // No BetterInfo + zero target year records + high undated ratio
-  const noBi = detectDataGaps(mkDs({ hasBI: false, comp: 80, undated: 80 }), 2026, mkSummary(new Array(12).fill(0)));
+  // No BetterInfo + zero target year records + all undated -> avoids duplicating the count
+  const noBi = detectDataGaps(mkDs({ hasBI: false, comp: 80, undated: 80, binaryVersion: 50 }), 2026, mkSummary(new Array(12).fill(0)));
   assert.ok(noBi.some((g) => g.code === 'no_betterinfo'));
   assert.ok(noBi.some((g) => g.code === 'year_empty_with_completions'));
-  assert.ok(noBi.some((g) => g.code === 'high_undated_ratio'));
+  assert.ok(!noBi.some((g) => g.code === 'high_undated_ratio'));
+
+  // Partial undated (e.g. some completed levels belong to other years) still reports high_undated_ratio
+  const noBiPartial = detectDataGaps(mkDs({ hasBI: false, comp: 80, undated: 60, binaryVersion: 50 }), 2026, mkSummary(new Array(12).fill(0)));
+  assert.ok(noBiPartial.some((g) => g.code === 'high_undated_ratio'));
+
+  // Legacy save version detection (GD 2.2081 and below: binaryVersion < 50)
+  assert.equal(isLegacySaveVersion(47), true);
+  assert.equal(isLegacySaveVersion(49), true);
+  assert.equal(isLegacySaveVersion(50), false);
+  assert.equal(isLegacySaveVersion(51), false);
+  assert.equal(isLegacySaveVersion(null), false);
+  assert.equal(isLegacySaveVersion(0), false);
+
+  const legacyNoBi = detectDataGaps(mkDs({ hasBI: false, comp: 2075, undated: 2075, binaryVersion: 47 }), 2026, mkSummary(new Array(12).fill(0)));
+  assert.ok(legacyNoBi.some((g) => g.code === 'legacy_save_no_bi' && g.binaryVersion === 47));
+  assert.ok(!legacyNoBi.some((g) => g.code === 'no_betterinfo'));
+  assert.ok(legacyNoBi.some((g) => g.code === 'year_empty_with_completions' && g.completedCount === 2075));
+  assert.ok(!legacyNoBi.some((g) => g.code === 'high_undated_ratio'));
+
+  // Legacy save WITH BetterInfo and healthy year does not trigger a gap warning
+  const legacyWithBi = detectDataGaps(mkDs({ hasBI: true, comp: 50, undated: 0, binaryVersion: 47 }), 2026, mkSummary([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]));
+  assert.deepEqual(legacyWithBi, []);
 });

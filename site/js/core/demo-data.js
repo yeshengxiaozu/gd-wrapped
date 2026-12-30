@@ -303,7 +303,7 @@ export function createSyntheticDemoDataset() {
 
   const mainDoc = {
     kind: 'game-manager',
-    binaryVersion: 42,
+    binaryVersion: 50,
     sources,
     audit: {
       totalTableRows: sources.size + 4,

@@ -168,8 +168,12 @@ export function buildHtmlReportExport(dataset, view, options = {}) {
   const demoBanner = options.isDemo
     ? `<div class="banner">${escapeHtml(s.fmtDemoBanner)}</div>`
     : '';
+  const isYearEmpty = view.summary.totalLevels === 0
+    && Boolean(view.dataGaps?.some((g) => g.code === 'year_empty_with_completions'));
+  const gapTitle = isYearEmpty ? s.gapBannerTitleEmpty : s.gapBannerTitle;
+  const gapHint = dataset.hasBetterInfo ? s.gapHint : s.gapHintNoBI;
   const gapBanner = view.dataGaps && view.dataGaps.length > 0
-    ? `<div class="banner banner-warn"><strong>${escapeHtml(s.gapBannerTitle)}</strong><ul style="margin:6px 0;padding-left:18px">${view.dataGaps.map((g) => `<li>${escapeHtml(formatGapMessage(lang, g))}</li>`).join('')}</ul><div>${escapeHtml(s.gapHint)}</div></div>`
+    ? `<div class="banner banner-warn"><strong>${escapeHtml(gapTitle)}</strong><ul style="margin:6px 0;padding-left:18px">${view.dataGaps.map((g) => `<li>${escapeHtml(formatGapMessage(lang, g))}</li>`).join('')}</ul><div>${escapeHtml(gapHint)}</div></div>`
     : '';
 
   return `<!doctype html>

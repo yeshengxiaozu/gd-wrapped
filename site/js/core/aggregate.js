@@ -608,6 +608,15 @@ function countYearB(dataset, yearStart, yearEnd) {
   return n;
 }
 
+export const LEGACY_SAVE_VERSION_THRESHOLD = 50;
+
+export function isLegacySaveVersion(binaryVersion) {
+  return typeof binaryVersion === 'number'
+    && Number.isFinite(binaryVersion)
+    && binaryVersion > 0
+    && binaryVersion < LEGACY_SAVE_VERSION_THRESHOLD;
+}
+
 /**
  * Detect substantial missing-data patterns (never claiming the player didn't play).
  * Only evaluates elapsed months up to dataset.cutoffSec in UTC+8.
@@ -616,14 +625,21 @@ export function detectDataGaps(dataset, targetYear, summary) {
   const gaps = [];
   const cutoff = toUtc8Parts(dataset.cutoffSec);
   const elapsedMonths = targetYear < cutoff.year ? 12 : targetYear === cutoff.year ? cutoff.month : 0;
+  const isLegacySave = isLegacySaveVersion(dataset.binaryVersion);
 
   if (!dataset.hasBetterInfo) {
-    gaps.push({ code: 'no_betterinfo' });
+    if (isLegacySave) {
+      gaps.push({ code: 'legacy_save_no_bi', binaryVersion: dataset.binaryVersion });
+    } else {
+      gaps.push({ code: 'no_betterinfo' });
+    }
   }
 
+  let emittedYearEmpty = false;
   if (elapsedMonths > 0) {
     if (summary.totalLevels === 0 && dataset.audit.completedOriginalCount > 0) {
       gaps.push({ code: 'year_empty_with_completions', completedCount: dataset.audit.completedOriginalCount });
+      emittedYearEmpty = true;
     } else if (summary.totalLevels > 0) {
       // Find contiguous zero-record runs across elapsed months [1..elapsedMonths]
       const runs = [];
@@ -660,7 +676,11 @@ export function detectDataGaps(dataset, targetYear, summary) {
 
   const totalComp = dataset.audit.completedOriginalCount || 0;
   const undated = dataset.audit.undatedOriginalCount || 0;
-  if (totalComp >= 10 && undated >= Math.max(20, Math.ceil(totalComp * 0.25))) {
+  if (
+    totalComp >= 10
+    && undated >= Math.max(20, Math.ceil(totalComp * 0.25))
+    && !(emittedYearEmpty && undated === totalComp)
+  ) {
     gaps.push({ code: 'high_undated_ratio', count: undated, total: totalComp, pct: Math.round((undated / totalComp) * 100) });
   }
 
