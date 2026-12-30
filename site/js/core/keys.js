@@ -3,6 +3,11 @@
 export const UTC8_OFFSET_SEC = 8 * 3600;
 export const DAY_SEC = 86_400;
 
+export const GD_UPDATE_DATES = Object.freeze([
+  Object.freeze({ date: '2026-01-19', version: '2.208' }),
+  Object.freeze({ date: '2026-10-15', version: '2.209' }),
+]);
+
 export const DEMON_DIFF_NAMES = Object.freeze({
   3: 'Easy',
   4: 'Medium',

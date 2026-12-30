@@ -2,6 +2,7 @@
 // Unified solid bars & clean intensity calendar — zero dashed/hatched styling.
 
 import { t } from '../core/i18n.js';
+import { GD_UPDATE_DATES } from '../core/keys.js';
 import { svgEl } from './dom.js';
 
 /**
@@ -146,8 +147,13 @@ export function buildCalendarChart({ year, calendarDays, selectedDate, lang, onS
   const jan1Weekday = new Date(Date.UTC(year, 0, 1)).getUTCDay();
   const weeks = Math.ceil((jan1Weekday + totalDays) / 7);
 
+  const milestones = GD_UPDATE_DATES.filter((u) => u.date.startsWith(`${year}-`));
+  const milestoneByDate = new Map(milestones.map((u) => [u.date, u]));
+  const milestonePositions = [];
+  const padB = milestones.length > 0 ? 20 : 6;
+
   const width = padL + weeks * step + 6;
-  const height = padT + 7 * step + 6;
+  const height = padT + 7 * step + padB;
 
   const svg = svgEl('svg', {
     viewBox: `0 0 ${width} ${height}`,
@@ -198,6 +204,10 @@ export function buildCalendarChart({ year, calendarDays, selectedDate, lang, onS
 
     const info = calendarDays[dateStr];
     const isSelected = selectedDate === dateStr;
+    const milestone = milestoneByDate.get(dateStr) || null;
+    if (milestone) {
+      milestonePositions.push({ x, y, col, row, milestone });
+    }
     let fill = 'var(--cal-0)';
     let stroke = 'var(--hair)';
 
@@ -215,9 +225,10 @@ export function buildCalendarChart({ year, calendarDays, selectedDate, lang, onS
       }
     }
 
-    const tip = info
+    const baseTip = info
       ? `${dateStr}: ${s.hlLevelCount(info.total)}`
       : `${dateStr}: ${s.calLegendNone}`;
+    const tip = milestone ? `${dateStr} (GD ${milestone.version}) · ${info ? s.hlLevelCount(info.total) : s.calLegendNone}` : baseTip;
 
     const rect = svgEl('rect', {
       x,
@@ -225,8 +236,8 @@ export function buildCalendarChart({ year, calendarDays, selectedDate, lang, onS
       width: cell,
       height: cell,
       fill,
-      stroke: isSelected ? 'var(--ink)' : stroke,
-      'stroke-width': isSelected ? '2' : '0.6',
+      stroke: isSelected ? 'var(--ink)' : milestone ? 'var(--warn)' : stroke,
+      'stroke-width': isSelected ? '2' : milestone ? '1.8' : '0.6',
       class: `cal-day${isSelected ? ' is-selected' : ''}`,
     }, svgEl('title', null, tip));
 
@@ -234,6 +245,29 @@ export function buildCalendarChart({ year, calendarDays, selectedDate, lang, onS
       rect.addEventListener('click', () => onSelectDate(isSelected ? '' : dateStr));
     }
     svg.appendChild(rect);
+  }
+
+  // Draw GD update milestone pins & labels cleanly below the heatmap columns
+  for (const pos of milestonePositions) {
+    const cx = pos.x + cell / 2;
+    const gridBottom = padT + 7 * step - gap;
+    svg.appendChild(svgEl('line', {
+      x1: cx,
+      y1: gridBottom + 2,
+      x2: cx,
+      y2: gridBottom + 6,
+      stroke: 'var(--warn)',
+      'stroke-width': '1.5',
+    }));
+    svg.appendChild(svgEl('text', {
+      x: cx,
+      y: gridBottom + 15,
+      'text-anchor': 'middle',
+      fill: 'var(--warn)',
+      'font-size': '9',
+      'font-weight': '700',
+      'font-family': 'var(--display)',
+    }, pos.milestone.version));
   }
 
   return svg;

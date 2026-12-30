@@ -269,6 +269,7 @@ export function renderReportView(container, state, view, handlers) {
         el('span', { className: 'legend-item' }, el('i', { className: 'swatch', style: 'background:var(--cal-1);border-color:var(--cal-2)' }), s.calLegendLow),
         el('span', { className: 'legend-item' }, el('i', { className: 'swatch', style: 'background:var(--cal-2);border-color:var(--cal-2)' })),
         el('span', { className: 'legend-item' }, el('i', { className: 'swatch', style: 'background:var(--cal-3);border-color:var(--cal-3)' }), s.calLegendHigh),
+        el('span', { className: 'legend-item' }, el('i', { className: 'swatch', style: 'background:transparent;border:1.8px solid var(--warn)' }), s.calLegendUpdate),
       ),
     ),
   );

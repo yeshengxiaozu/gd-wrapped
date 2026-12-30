@@ -159,6 +159,7 @@ export const STRINGS = {
     calLegendNone: '无记录',
     calLegendLow: '少',
     calLegendHigh: '多',
+    calLegendUpdate: '版本更新',
     calWeekdays: ['日', '一', '二', '三', '四', '五', '六'],
 
     highlightsTitle: '今年高光',
@@ -517,6 +518,7 @@ export const STRINGS = {
     calLegendNone: 'None',
     calLegendLow: 'Less',
     calLegendHigh: 'More',
+    calLegendUpdate: 'Update',
     calWeekdays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
 
     highlightsTitle: 'Highlights',

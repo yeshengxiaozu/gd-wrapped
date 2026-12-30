@@ -3,6 +3,7 @@
 
 import { sortNotableDemons } from '../core/aggregate.js';
 import { diffLabel, t } from '../core/i18n.js';
+import { GD_UPDATE_DATES } from '../core/keys.js';
 import { el, triggerDownload } from './dom.js';
 
 const CARD_W = 1080;
@@ -349,7 +350,10 @@ export function drawShareCard(canvas, dataset, view, options = {}) {
   const step = cell + gap;
   const calW = weeks * step - gap;
   const calStartX = mx + Math.floor((mw - calW) / 2);
-  const calStartY = cY + 64;
+  const calStartY = cY + 58;
+  const milestones = GD_UPDATE_DATES.filter((u) => u.date.startsWith(`${view.targetYear}-`));
+  const milestoneByDate = new Map(milestones.map((u) => [u.date, u]));
+  const milestonePositions = [];
 
   let maxDay = 1;
   for (const d of Object.values(sum.calendarDays)) {
@@ -377,6 +381,10 @@ export function drawShareCard(canvas, dataset, view, options = {}) {
     }
 
     const info = sum.calendarDays[dateStr];
+    const milestone = milestoneByDate.get(dateStr) || null;
+    if (milestone) {
+      milestonePositions.push({ sx, sy, milestone });
+    }
     let fill = p.cal0;
     let stroke = p.hair;
     if (info) {
@@ -387,9 +395,26 @@ export function drawShareCard(canvas, dataset, view, options = {}) {
     }
     ctx.fillStyle = fill;
     ctx.fillRect(sx, sy, cell, cell);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 0.8;
-    ctx.strokeRect(sx + 0.4, sy + 0.4, cell - 0.8, cell - 0.8);
+    ctx.strokeStyle = milestone ? p.warn : stroke;
+    ctx.lineWidth = milestone ? 2.2 : 0.8;
+    ctx.strokeRect(sx + (milestone ? 0 : 0.4), sy + (milestone ? 0 : 0.4), cell - (milestone ? 0 : 0.8), cell - (milestone ? 0 : 0.8));
+  }
+
+  // Draw GD update milestone ticks & version labels below heatmap columns
+  const gridBottom = calStartY + 7 * step - gap;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = `700 11px ${DISPLAY_FONT}`;
+  for (const pos of milestonePositions) {
+    const cx = pos.sx + cell / 2;
+    ctx.strokeStyle = p.warn;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, gridBottom + 2);
+    ctx.lineTo(cx, gridBottom + 7);
+    ctx.stroke();
+    ctx.fillStyle = p.warn;
+    ctx.fillText(pos.milestone.version, cx, gridBottom + 9);
   }
 
   // 4. Highlights 2x2 grid
